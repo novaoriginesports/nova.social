@@ -4093,6 +4093,7 @@ private fun BitChordApp(
                     title = when (route) {
                         AppRoute.NovaAI -> "NOVA AI"
                         AppRoute.MusicRecognition -> "Music recognition"
+                        AppRoute.SingingCheck -> "Singing verification"
                         AppRoute.Spotify -> stringResource(R.string.spotify)
                         AppRoute.Downloads -> stringResource(R.string.downloads)
                         AppRoute.Discord -> "Discord"
