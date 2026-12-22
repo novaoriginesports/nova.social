@@ -50,7 +50,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 @Composable
-fun MusicRecognitionScreen(onBack: () -> Unit, onSearchSong: (String) -> Unit, modifier: Modifier = Modifier) {
+fun MusicRecognitionScreen(onBack: () -> Unit, onSearchSong: (String) -> Unit, onOpenSingingCheck: () -> Unit = {}, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val status by MusicRecognitionService.recognitionStatus.collectAsState()
@@ -89,6 +89,9 @@ fun MusicRecognitionScreen(onBack: () -> Unit, onSearchSong: (String) -> Unit, m
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            OutlinedButton(onClick = onOpenSingingCheck, modifier = Modifier.fillMaxWidth()) {
+                Text("Check my singing · Live pitch")
+            }
             when (val current = status) {
                 RecognitionStatus.Ready -> Text("Ready when you are.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 RecognitionStatus.Listening -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
