@@ -381,6 +381,7 @@ import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.ui.screens.HomeScreen
 import com.music.bitchord.ui.screens.NovaAiChatScreen
 import com.music.bitchord.ui.screens.MusicRecognitionScreen
+import com.music.bitchord.ui.screens.SingingVerificationScreen
 import com.music.bitchord.ui.screens.MixesScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
 import com.music.bitchord.ui.screens.LibraryScreen
@@ -3175,12 +3176,15 @@ private fun BitChordApp(
                         if (pageRoute == AppRoute.MusicRecognition) {
                             MusicRecognitionScreen(
                                 onBack = goBack,
+                                onOpenSingingCheck = { navigator.push(AppRoute.SingingCheck) },
                                 onSearchSong = { title ->
                                     navigator.pop()
                                     selectedTab = TAB_SEARCH
                                     viewModel.searchFor(title)
                                 },
                             )
+                        } else if (pageRoute == AppRoute.SingingCheck) {
+                            SingingVerificationScreen(onBack = goBack)
                         } else if (pageRoute == AppRoute.NovaAI) {
                             NovaAiChatScreen(onBack = goBack)
                         } else if (pageRoute == AppRoute.History) {
