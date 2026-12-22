@@ -104,8 +104,12 @@ set_property(TARGET bitchord_exclusive APPEND PROPERTY LINK_DEPENDS
 # (LGPL-2.1) is built from its pinned release using the source list and
 # config.h it ships for Android (android/jni/libusb.mk). The transport is
 # adapted from Mornye's Rust driver (LGPL-3.0).
+# Two copies of the same release: CMake tries them in order, both checked
+# against the hash. GitHub's release downloads intermittently refuse CI runners
+# (HTTP 618), and a failed fetch fails the whole build.
 FetchContent_Declare(libusb
     URL https://github.com/libusb/libusb/releases/download/v1.0.27/libusb-1.0.27.tar.bz2
+        https://downloads.sourceforge.net/project/libusb/libusb-1.0/libusb-1.0.27/libusb-1.0.27.tar.bz2
     URL_HASH SHA256=ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575)
 FetchContent_MakeAvailable(libusb)
 add_library(bitchord_libusb STATIC
@@ -150,3 +154,34 @@ if(BCHORD_BUILD_NATIVE_TESTS)
     target_compile_options(usb_stream_test PRIVATE -std=c++17 -Wall -Wextra)
     add_test(NAME usb_stream_test COMMAND usb_stream_test)
 endif()
+
+
+# NOVA AI offline inference. llama.cpp is pinned to the same revision used by
+# the standalone ARM64 native build gate. Static GGML/llama libraries are
+# linked into one app-owned JNI library so the APK carries no untracked
+# runtime .so dependencies.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
+set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
+set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(nova_llama
+    GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
+    GIT_TAG efa8709c5421c9c9303aeab8e3a30efa5534c118
+)
+FetchContent_MakeAvailable(nova_llama)
+
+add_library(bitchord_novaai SHARED jni/nova_ai_jni.cpp)
+target_include_directories(bitchord_novaai PRIVATE ${nova_llama_SOURCE_DIR}/include)
+target_compile_options(bitchord_novaai PRIVATE -O3 -fvisibility=hidden -Wall -Wextra)
+target_link_libraries(bitchord_novaai PRIVATE llama ${log-lib})
+target_link_options(bitchord_novaai PRIVATE "-Wl,-z,max-page-size=16384")

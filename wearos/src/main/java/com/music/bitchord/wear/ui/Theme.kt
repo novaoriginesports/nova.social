@@ -25,7 +25,7 @@ val SFPro = FontFamily(
 )
 
 /** The phone's AccentRed: Love, and nothing much else. */
-val AccentRed = Color(0xFFFA2D48)
+val AccentRed = Color(0xFFFF315A)
 
 /** Secondary text on the mesh and on black: the phone's onSurfaceVariant. */
 val Secondary = Color(0xFF8E8E93)
@@ -44,11 +44,11 @@ object WearType {
 }
 
 @Composable
-fun BitChordWearTheme(content: @Composable () -> Unit) {
+fun NovaMusicWearTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = ColorScheme(
-            primary = Color.White,
-            onPrimary = Color.Black,
+            primary = Color(0xFFFF315A),
+            onPrimary = Color.White,
             background = Color.Black,
             onBackground = Color.White,
             onSurface = Color.White,

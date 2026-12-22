@@ -1,6 +1,6 @@
-# Maintainers
+# NOVA MUSIC Maintainers
 
-This document lists the maintainers responsible for BitChord.
+This document lists the maintainers responsible for NOVA MUSIC.
 
 | Maintainer | GitHub | Responsibilities |
 |---|---|---|
@@ -8,7 +8,7 @@ This document lists the maintainers responsible for BitChord.
 
 ## Responsibilities
 
-Maintainers oversee project direction, repository maintenance, review and merging of contributions, and release management.
+Maintainers oversee NOVA MUSIC project direction, repository maintenance, review and merging of contributions, and release management.
 
 ## Contributors
 

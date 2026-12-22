@@ -19,32 +19,40 @@ import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
 
-// Apple Music's signature red. No longer the primary accent, but kept for the
-// spots (Replay's rank badge) that want that specific red regardless of theme.
-val AccentRed = Color(0xFFFA2D48)
+// NOVA MUSIC's signature crimson. Used as the primary accent throughout the
+// interface so controls and highlights have a consistent brand colour.
+val AccentRed = Color(0xFFFF315A)
 
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Color.Black,
-    background = Color.Black,
-    onBackground = Color.White,
-    surface = Color(0xFF0D0D0F),
-    onSurface = Color.White,
-    surfaceVariant = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF8E8E93),
-    outline = Color(0xFF2C2C2E),
+    primary = Color(0xFFFF315A),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF541426),
+    onPrimaryContainer = Color(0xFFFFD9E2),
+    secondary = Color(0xFFFF8298),
+    onSecondary = Color(0xFF2D0813),
+    background = Color(0xFF09090E),
+    onBackground = Color(0xFFF8F5F7),
+    surface = Color(0xFF12121A),
+    onSurface = Color(0xFFF8F5F7),
+    surfaceVariant = Color(0xFF20202B),
+    onSurfaceVariant = Color(0xFFB7B1BC),
+    outline = Color(0xFF3A3541),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color.Black,
+    primary = Color(0xFFD91F4B),
     onPrimary = Color.White,
-    background = Color.White,
-    onBackground = Color.Black,
-    surface = Color(0xFFF7F7F9),
-    onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFF6E6E73),
-    outline = Color(0xFFE5E5EA),
+    primaryContainer = Color(0xFFFFE1E8),
+    onPrimaryContainer = Color(0xFF4A091C),
+    secondary = Color(0xFF9D2847),
+    onSecondary = Color.White,
+    background = Color(0xFFFFF9FB),
+    onBackground = Color(0xFF21161B),
+    surface = Color.White,
+    onSurface = Color(0xFF21161B),
+    surfaceVariant = Color(0xFFF6EAF0),
+    onSurfaceVariant = Color(0xFF796C73),
+    outline = Color(0xFFE6CED7),
 )
 
 /**
@@ -81,7 +89,7 @@ val SFProDisplay = FontFamily(
  * nothing for semibold titles at 18 to 24. The large titles had nothing to
  * measure against and follow the same trend.
  */
-private val BitChordTypography = Typography(
+private val NovaMusicTypography = Typography(
     displayLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 34.sp, letterSpacing = (-0.5).sp),
     headlineLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 30.sp, letterSpacing = (-0.4).sp),
     headlineMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 22.sp, letterSpacing = (-0.25).sp),
@@ -139,7 +147,7 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
 )
 
 @Composable
-fun BitChordTheme(
+fun NovaMusicTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
     content: @Composable () -> Unit,
@@ -147,7 +155,7 @@ fun BitChordTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = when (font) {
-            AppFont.DEFAULT -> BitChordTypography
+            AppFont.DEFAULT -> NovaMusicTypography
             AppFont.LEGACY -> LegacyTypography
         },
         content = content,
