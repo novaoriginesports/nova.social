@@ -44,9 +44,10 @@ import androidx.core.content.ContextCompat
 import com.music.bitchord.recognition.SingingPitchAnalyzer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
@@ -99,8 +100,8 @@ fun SingingVerificationScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
                 recorder.startRecording()
                 val bytes = ByteArray(4096)
                 while (isActive) {
-                    val count = recorder.read(bytes, 0, bytes.size)
-                    if (count <= 0) continue
+                    val count = recorder.read(bytes, 0, bytes.size, AudioRecord.READ_NON_BLOCKING)
+                    if (count <= 0) { delay(12); continue }
                     val samples = FloatArray(count / 2)
                     for (i in samples.indices) {
                         val low = bytes[i * 2].toInt() and 0xff
@@ -111,6 +112,8 @@ fun SingingVerificationScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
                     val analysis = SingingPitchAnalyzer.analyze(samples, sampleRate, target)
                     withContext(Dispatchers.Main) { result = analysis }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: SecurityException) {
                 withContext(Dispatchers.Main) { error = "Microphone permission is required."; listening = false }
             } catch (e: Exception) {
