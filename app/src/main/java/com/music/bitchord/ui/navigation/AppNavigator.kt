@@ -29,6 +29,7 @@ sealed interface AppRoute {
     data object Downloads : AppRoute
     data object NovaAI : AppRoute
     data object MusicRecognition : AppRoute
+    data object SingingCheck : AppRoute
 
     /** Settings → Backup and Restore → Google Drive backup. */
     data object DriveBackup : AppRoute
