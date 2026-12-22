@@ -33,9 +33,11 @@ object SingingPitchAnalyzer {
         if (samples.isEmpty()) return Result(null, 0.0, 0.0, null, null)
 
         var energy = 0.0
+        var mean = 0.0
         for (sample in samples) {
             val value = sample.toDouble()
             energy += value * value
+            mean += value
         }
         val rms = sqrt(energy / samples.size)
         if (samples.size < 32 || rms < 0.008) {
@@ -44,16 +46,11 @@ object SingingPitchAnalyzer {
 
         val minLag = max(2, (sampleRate / maxFrequencyHz).toInt())
         val maxLag = min(samples.size / 2, (sampleRate / minFrequencyHz).toInt())
-        if (maxLag <= minLag) return Result(null, 0.0, rms, null, null)
+        if (maxLag <= minLag + 1) return Result(null, 0.0, rms, null, null)
 
-        // Mean-removed, normalized autocorrelation; the first strong local peak
-        // avoids selecting a harmonic when the fundamental is present.
-        var mean = 0.0
-        for (sample in samples) mean += sample
         mean /= samples.size
         val centered = DoubleArray(samples.size) { samples[it] - mean }
-        var bestLag = -1
-        var bestCorrelation = 0.0
+        val correlations = DoubleArray(maxLag + 1)
         for (lag in minLag..maxLag) {
             var cross = 0.0
             var left = 0.0
@@ -66,14 +63,26 @@ object SingingPitchAnalyzer {
                 right += b * b
             }
             val denominator = sqrt(left * right)
-            val correlation = if (denominator > 0.0) cross / denominator else 0.0
-            if (correlation > bestCorrelation) {
-                bestCorrelation = correlation
+            correlations[lag] = if (denominator > 0.0) cross / denominator else 0.0
+        }
+
+        // Select the first convincing local maximum. Choosing the global maximum
+        // biases periodic signals toward long-lag multiples (subharmonics).
+        var bestLag = -1
+        var bestCorrelation = 0.0
+        for (lag in (minLag + 1) until maxLag) {
+            val correlation = correlations[lag]
+            if (correlation >= 0.55 &&
+                correlation >= correlations[lag - 1] &&
+                correlation >= correlations[lag + 1]
+            ) {
                 bestLag = lag
+                bestCorrelation = correlation
+                break
             }
         }
-        if (bestLag < 0 || bestCorrelation < 0.55) {
-            return Result(null, bestCorrelation.coerceIn(0.0, 1.0), rms, null, null)
+        if (bestLag < 0) {
+            return Result(null, correlations.maxOrNull()?.coerceIn(0.0, 1.0) ?: 0.0, rms, null, null)
         }
 
         val frequency = sampleRate.toDouble() / bestLag
